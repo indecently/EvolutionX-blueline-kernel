@@ -55,6 +55,12 @@ struct strp_rx_msg {
 	int offset;
 };
 
+/* Private skb->cb area exposed to sk_skb BPF programs. */
+struct sk_skb_cb {
+#define SK_SKB_CB_PRIV_LEN 20
+	unsigned char data[SK_SKB_CB_PRIV_LEN];
+};
+
 static inline struct strp_rx_msg *strp_rx_msg(struct sk_buff *skb)
 {
 	return (struct strp_rx_msg *)((void *)skb->cb +

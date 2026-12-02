@@ -1655,6 +1655,8 @@ extern bool inode_owner_or_capable(const struct inode *inode);
  */
 extern int vfs_create(struct inode *, struct dentry *, umode_t, bool);
 extern int vfs_create2(struct vfsmount *, struct inode *, struct dentry *, umode_t, bool);
+extern int vfs_mkobj(struct dentry *, umode_t,
+		int (*)(struct dentry *, umode_t, void *), void *);
 extern int vfs_mkdir(struct inode *, struct dentry *, umode_t);
 extern int vfs_mkdir2(struct vfsmount *, struct inode *, struct dentry *, umode_t);
 extern int vfs_mknod(struct inode *, struct dentry *, umode_t, dev_t);

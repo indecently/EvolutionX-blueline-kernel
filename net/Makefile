@@ -6,6 +6,7 @@
 #
 
 obj-$(CONFIG_NET)		:= socket.o core/
+obj-$(CONFIG_BPF_SYSCALL)	+= bpf/
 
 tmp-$(CONFIG_COMPAT) 		:= compat.o
 obj-$(CONFIG_NET)		+= $(tmp-y)

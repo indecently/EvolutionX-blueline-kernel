@@ -87,6 +87,8 @@ static void ipa_rm_inactivity_timer_func(struct work_struct *work)
 			ipa_rm_it_handles[me->resource_name].jiffies);
 	} else if (ipa_rm_it_handles[me->resource_name].resource_requested) {
 		IPA_RM_DBG_LOW("%s: not calling release\n", __func__);
+		/* A new request superseded the release. No timer work remains. */
+		__pm_relax(&me->w_lock);
 		ipa_rm_it_handles[me->resource_name].work_in_progress = false;
 	} else {
 		IPA_RM_DBG_LOW("%s: calling release_resource on resource %d!\n",

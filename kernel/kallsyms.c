@@ -24,6 +24,9 @@
 #include <linux/ctype.h>
 #include <linux/slab.h>
 #include <linux/compiler.h>
+#include <linux/capability.h>
+#include <linux/security.h>
+#include <linux/user_namespace.h>
 
 #include <asm/sections.h>
 
@@ -630,6 +633,32 @@ static const struct seq_operations kallsyms_op = {
 	.stop = s_stop,
 	.show = s_show
 };
+
+static inline int kallsyms_for_perf(void)
+{
+#ifdef CONFIG_PERF_EVENTS
+	extern int sysctl_perf_event_paranoid;
+	if (sysctl_perf_event_paranoid <= 1)
+		return 1;
+#endif
+	return 0;
+}
+
+bool kallsyms_show_value(const struct cred *cred)
+{
+	switch (kptr_restrict) {
+	case 0:
+		if (kallsyms_for_perf())
+			return true;
+		/* fallthrough */
+	case 1:
+		if (security_capable_noaudit(cred, &init_user_ns, CAP_SYSLOG) == 0)
+			return true;
+		/* fallthrough */
+	default:
+		return false;
+	}
+}
 
 #ifdef CONFIG_PROC_KALLSYMS
 static int kallsyms_open(struct inode *inode, struct file *file)

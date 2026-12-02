@@ -2206,8 +2206,8 @@ static int do_setlink(const struct sk_buff *skb,
 			goto errout;
 		}
 		if (xdp[IFLA_XDP_FD]) {
-			err = dev_change_xdp_fd(dev,
-						nla_get_s32(xdp[IFLA_XDP_FD]));
+			err = dev_change_xdp_fd(dev, NULL,
+						nla_get_s32(xdp[IFLA_XDP_FD]), 0);
 			if (err)
 				goto errout;
 			status |= DO_SETLINK_NOTIFY;

@@ -27,6 +27,9 @@
 #include <linux/netdevice.h>
 #include <net/ip.h>
 
+/* NAPI IDs start after the range reserved for sender CPU IDs. */
+#define MIN_NAPI_ID ((unsigned int)(NR_CPUS + 1))
+
 #ifdef CONFIG_NET_RX_BUSY_POLL
 
 struct napi_struct;
@@ -36,6 +39,20 @@ extern unsigned int sysctl_net_busy_poll __read_mostly;
 /* return values from ndo_ll_poll */
 #define LL_FLUSH_FAILED		-1
 #define LL_FLUSH_BUSY		-2
+
+static inline unsigned long busy_loop_current_time(void)
+{
+#ifdef CONFIG_NET_RX_BUSY_POLL
+	return (unsigned long)(local_clock() >> 10);
+#else
+	return 0;
+#endif
+}
+
+void napi_busy_loop(unsigned int napi_id,
+		    bool (*loop_end)(void *, unsigned long),
+		    void *loop_end_arg);
+bool sk_busy_loop_end(void *p, unsigned long start_time);
 
 static inline bool net_busy_loop_on(void)
 {
@@ -70,6 +87,21 @@ static inline bool busy_loop_timeout(unsigned long end_time)
 	unsigned long now = busy_loop_us_clock();
 
 	return time_after(now, end_time);
+}
+
+/* Per-socket timeout used by the receive busy-poll completion callback. */
+static inline bool sk_busy_loop_timeout(struct sock *sk,
+					unsigned long start_time)
+{
+	unsigned long bp_usec = READ_ONCE(sk->sk_ll_usec);
+
+	if (bp_usec) {
+		unsigned long end_time = start_time + bp_usec;
+		unsigned long now = busy_loop_us_clock();
+
+		return time_after(now, end_time);
+	}
+	return true;
 }
 
 bool sk_busy_loop(struct sock *sk, int nonblock);

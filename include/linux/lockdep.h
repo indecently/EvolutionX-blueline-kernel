@@ -384,6 +384,8 @@ extern void lock_unpin_lock(struct lockdep_map *lock, struct pin_cookie);
 
 #else /* !CONFIG_LOCKDEP */
 
+#define lockdep_is_held(lock)	(0)
+
 static inline void lockdep_off(void)
 {
 }

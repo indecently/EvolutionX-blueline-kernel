@@ -476,6 +476,10 @@ unsigned long read_word_at_a_time(const void *addr)
 # define __section(S) __attribute__ ((__section__(#S)))
 #endif
 
+#ifndef __annotate_jump_table
+# define __annotate_jump_table
+#endif
+
 #ifndef __visible
 #define __visible
 #endif
